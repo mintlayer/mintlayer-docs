@@ -37,6 +37,26 @@ encodeOutputTransfer(50000000000, address, 'testnet');
 encodeOutputTransfer("50000000000", address, Network.TESTNET)
 ```
 
+## Transaction intents in one call
+
+An intent flow on the WASM side composes five steps by hand: `get_transaction_id` on the signed transaction, `make_transaction_intent_message_to_sign`, one `sign_challenge` per input key, `encode_signed_transaction_intent`, and a final `verify_transaction_intent`. The native bindings add `signTransactionIntent`, which runs the same steps — including the self-verification — in one call, and produces byte-identical output for the same inputs (see [Messages and intents](messages-and-intents.md#signing-a-transaction-intent-in-one-call)).
+
+```js
+// Before (WASM): five intent steps, by hand
+const txId = get_transaction_id(signedTx, true);
+const message = make_transaction_intent_message_to_sign(intent, txId);
+const signatures = inputKeys.map((key) => sign_challenge(key, message));
+const encodedIntent = encode_signed_transaction_intent(message, signatures);
+verify_transaction_intent(message, encodedIntent, inputDestinations, Network.Testnet);
+```
+
+```kotlin
+// After (Kotlin): one call, self-verifying
+val encodedIntent = signTransactionIntent(intent, signedTx, inputKeys, inputDestinations, Network.TESTNET)
+```
+
+`signTransactionIntent` ships in wallet-bindings v0.1.1 ([mintlayer/rust-sdk#9](https://github.com/mintlayer/rust-sdk/pull/9), unreleased at the time of writing).
+
 ## Porting checklist
 
 1. Swap the dependency: AAR for Android, `MintlayerWalletBindings` product for iOS ([Installation](installation.md)).

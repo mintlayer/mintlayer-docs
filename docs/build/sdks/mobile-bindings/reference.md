@@ -97,6 +97,9 @@ All amounts are decimal atom strings; token ids are bech32 strings.
 | `makeTransactionIntentMessageToSign(intent, transactionId)` | message bytes for an intent string + hex tx id |
 | `encodeSignedTransactionIntent(signedMessage, signatures)` | one challenge signature per input destination, in input order |
 | `verifyTransactionIntent(expectedSignedMessage, encodedSignedIntent, inputDestinations, network)` | returns `Boolean` |
+| `signTransactionIntent(intent, signedTransaction, privateKeys, inputDestinations, network)` | one-call convenience: tx id from the signed transaction, one challenge signature per input in input order, encode + self-verify; returns the encoded intent bytes (what the M2E bridge API accepts as `deposit_transactions[].intent`) |
+
+`signTransactionIntent` ships in wallet-bindings v0.1.1 ([mintlayer/rust-sdk#9](https://github.com/mintlayer/rust-sdk/pull/9), unreleased at the time of writing).
 
 ## Fees
 
@@ -126,6 +129,7 @@ Each returns one timelock blob for the `LockThenTransfer` encoders: `encodeLockF
 ## Data formats
 
 - **Blobs** (keys, inputs, outputs, witnesses, timelocks, transactions) cross the boundary as byte arrays in the runtime SCALE format — the same bytes the WASM wrappers produce and consume. Blobs are interchangeable with connect-sdk code.
+- Private keys passed to `signTransactionIntent` are plain private-key blobs — the same bytes `makeReceivingAddress`/`makeChangeAddress` return.
 - **Addresses and ids** are bech32 strings: `mtc1…` (mainnet), `tmt1…` (testnet) for addresses; token, pool, delegation and order ids use their own prefixes (`mdelg1…`, etc.).
 - **Amounts** are decimal atom strings — `1 ML = 100,000,000,000` atoms. 128-bit atom counts do not fit in Kotlin `Long` or Swift `Int`, which is why strings are used. This is the main porting difference from JavaScript (see [Migrating from WASM](wasm-migration.md)). Only ASCII digits are accepted; `+`, whitespace or scientific notation raise `InvalidAmount`.
 - **Network** is the `Network` enum: `mainnet` / `testnet` / `regtest` / `signet` (`Network.TESTNET` in Kotlin, `.testnet` in Swift).
@@ -171,6 +175,7 @@ Every fallible function throws `BindingsException` in Kotlin / `BindingsError` i
 | `NoInputOutpointFound` / `InvalidWitnessCount` | witness list does not match the transaction |
 | `SizeEstimation` / `EffectiveBalance` | estimation overflowed |
 | `IntentVerification` / `IntentMessageNotUtf8` | intent message/verification failed |
+| `IntentKeyDestinationCountMismatch` | intent has a different number of signing keys than input destinations; carries both counts |
 | `Json` | JSON decoding failed |
 
 Pattern matching over the variants lets apps surface precise messages, e.g. distinguish a bad mnemonic from a wrong-network address at input time.
