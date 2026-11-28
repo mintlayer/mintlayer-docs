@@ -55,8 +55,6 @@ verify_transaction_intent(message, encodedIntent, inputDestinations, Network.Tes
 val encodedIntent = signTransactionIntent(intent, signedTx, inputKeys, inputDestinations, Network.TESTNET)
 ```
 
-`signTransactionIntent` ships in wallet-bindings v0.1.1 ([mintlayer/rust-sdk#9](https://github.com/mintlayer/rust-sdk/pull/9), unreleased at the time of writing).
-
 ## Porting checklist
 
 1. Swap the dependency: AAR for Android, `MintlayerWalletBindings` product for iOS ([Installation](installation.md)).

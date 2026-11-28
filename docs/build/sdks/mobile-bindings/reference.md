@@ -99,8 +99,6 @@ All amounts are decimal atom strings; token ids are bech32 strings.
 | `verifyTransactionIntent(expectedSignedMessage, encodedSignedIntent, inputDestinations, network)` | returns `Boolean` |
 | `signTransactionIntent(intent, signedTransaction, privateKeys, inputDestinations, network)` | one-call convenience: tx id from the signed transaction, one challenge signature per input in input order, encode + self-verify; returns the encoded intent bytes (what the M2E bridge API accepts as `deposit_transactions[].intent`) |
 
-`signTransactionIntent` ships in wallet-bindings v0.1.1 ([mintlayer/rust-sdk#9](https://github.com/mintlayer/rust-sdk/pull/9), unreleased at the time of writing).
-
 ## Fees
 
 All take `(currentBlockHeight: UInt64, network)` and return a decimal atom string: `fungibleTokenIssuanceFee`, `nftIssuanceFee`, `tokenSupplyChangeFee`, `tokenFreezeFee`, `tokenChangeAuthorityFee`, `dataDepositFee`.

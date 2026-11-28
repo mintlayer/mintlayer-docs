@@ -48,12 +48,6 @@ val signedIntent = encodeSignedTransactionIntent(message, signatures)
 
 ## Signing a transaction intent in one call
 
-:::note[Ships in wallet-bindings v0.1.1]
-
-`signTransactionIntent` ships in wallet-bindings v0.1.1 ([mintlayer/rust-sdk#9](https://github.com/mintlayer/rust-sdk/pull/9), unreleased at the time of writing). The three lower-level intent functions above are available since v0.1.0.
-
-:::
-
 `signTransactionIntent(intent, signedTransaction, privateKeys, inputDestinations, network)` collapses the flow above into a single call. It computes the transaction id from the signed transaction, builds the same message `makeTransactionIntentMessageToSign` produces, signs it once per private key — one challenge signature per input, in input order — encodes the signed intent, and verifies it against `inputDestinations` before returning. A failed verification raises an error; there is no boolean variant of the flow.
 
 The returned bytes are exactly what the M2E bridge API accepts as `deposit_transactions[].intent`, byte-identical to the WASM reference for the same inputs — the convenience composes the intent steps the WASM differential suite pins, and the composition itself is covered by round-trip, tamper and count-mismatch unit tests in the bindings crate. Lower-level flows can still run message, sign + encode and verify separately; the outputs are interchangeable.
