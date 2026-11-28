@@ -37,6 +37,10 @@ encodeOutputTransfer(50000000000, address, 'testnet');
 encodeOutputTransfer("50000000000", address, Network.TESTNET)
 ```
 
+## Custom derivation is native-only
+
+`mnemonicToSeed` is the one function in the surface with no WASM counterpart: `@mintlayer/wasm-lib` exposes no raw seed hash. JavaScript consumers doing custom derivation keep their own BIP39 stack (for example `@scure/bip39`); on Android and iOS the bindings provide the native path — PBKDF2-HMAC-SHA512 compiled into the artifacts, single-digit milliseconds instead of seconds. See [Getting started](getting-started.md#the-raw-seed-mnemonictoseed).
+
 ## Transaction intents in one call
 
 An intent flow on the WASM side composes five steps by hand: `get_transaction_id` on the signed transaction, `make_transaction_intent_message_to_sign`, one `sign_challenge` per input key, `encode_signed_transaction_intent`, and a final `verify_transaction_intent`. The native bindings add `signTransactionIntent`, which runs the same steps — including the self-verification — in one call, and produces byte-identical output for the same inputs (see [Messages and intents](messages-and-intents.md#signing-a-transaction-intent-in-one-call)).

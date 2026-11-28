@@ -50,5 +50,6 @@ The iOS 15 deployment target matches the React Native minimum; the bindings are 
 - Releases are tagged `wallet-bindings-vX.Y.Z` on [github.com/mintlayer/rust-sdk](https://github.com/mintlayer/rust-sdk), matching the `version` in `bindings/Cargo.toml`.
 - **Major** bump: breaking change to the FFI surface. **Minor**: additive exports. **Patch**: fixes.
 - Every release attaches the AAR, the XCFramework zip and a `SHA256SUMS` manifest; changes are recorded in the repository `CHANGELOG.md`.
+- Recent additions: v0.2.0 adds `mnemonicToSeed` — the raw BIP39 seed derivation, native-only (see [Getting started](getting-started.md#the-raw-seed-mnemonictoseed)); v0.1.1 adds `signTransactionIntent`, the one-call transaction intent signing convenience (see [Messages and intents](messages-and-intents.md#signing-a-transaction-intent-in-one-call)).
 
 Pin an explicit version in your dependency management and review the release notes before upgrading.

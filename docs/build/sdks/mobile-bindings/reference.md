@@ -15,6 +15,7 @@ Names below are the generated Kotlin names in the `org.mintlayer.wallet.bindings
 | -------- | ------- | ----- |
 | `makePrivateKey()` | private-key blob | random new key |
 | `makeDefaultAccountPrivkey(mnemonic, network, passphrase?)` | extended private-key blob | BIP39 → `m/44'/<coin type>/0'` (coin type 1 testnet, 19788 mainnet) |
+| `mnemonicToSeed(mnemonic, passphrase?)` | 64-byte seed | raw BIP39 seed (PBKDF2-HMAC-SHA512, 2048 iterations); no word-count/checksum validation — see [Getting started](getting-started.md#the-raw-seed-mnemonictoseed) |
 | `extendedPrivateKeyDecode(blob)` | `ExtendedPrivateKeyData` | decompose into path, chain code, public/private keys |
 | `extendedPrivateKeyEncode(parts)` | extended private-key blob | canonical form, roundtrip-safe |
 | `makeReceivingAddress(accountPrivkey, keyIndex: UInt32)` | private-key blob | path `<account>/0/<index>` — returns a **key**, not an address |
