@@ -150,6 +150,29 @@ const valid = await client.verifyChallenge({ message, address, signature });
 - `signChallenge` signs with the connected account's key; pass an explicit `address` to sign with a different one of the connected addresses.
 - `verifyChallenge` throws unless the signature was produced by the key of the given address. The address must be a `pubkeyhash` address.
 
+## Transaction intents
+
+A transaction intent is an on-chain record that the signers of a transaction's inputs approve of a message. There is no one-call method for it: an intent flow composes the low-level `@mintlayer/wasm-lib` wrappers by hand — compute the id of the signed transaction, build the message, sign it once per input key, encode, and verify:
+
+```ts
+import {
+  Network,
+  get_transaction_id,
+  make_transaction_intent_message_to_sign,
+  sign_challenge,
+  encode_signed_transaction_intent,
+  verify_transaction_intent,
+} from '@mintlayer/wasm-lib';
+
+const txId = get_transaction_id(signedTx, true);
+const message = make_transaction_intent_message_to_sign(intent, txId);
+const signatures = inputKeys.map((key) => sign_challenge(key, message));
+const encodedIntent = encode_signed_transaction_intent(message, signatures);
+verify_transaction_intent(message, encodedIntent, inputDestinations, Network.Testnet); // throws unless every destination signed
+```
+
+`encodedIntent` is the byte string the M2E bridge API accepts as `deposit_transactions[].intent`. `inputKeys` and `inputDestinations` carry one private key and one bech32 destination per transaction input, in input order. On Android and iOS, the [Kotlin & Swift bindings](../mobile-bindings/messages-and-intents.md#signing-a-transaction-intent-in-one-call) wrap the same five steps into one call, `signTransactionIntent`.
+
 ## Transaction object
 
 The `Transaction` returned by `buildX` methods exposes:

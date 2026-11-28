@@ -85,6 +85,41 @@ Private-key blobs and the account extended private key are secret material. Keep
 
 :::
 
+## The raw seed: mnemonicToSeed
+
+`mnemonicToSeed(mnemonic, passphrase?)` is the BIP39 seed underneath the account flow. It normalizes the mnemonic and the passphrase to Unicode NFKD, collapses whitespace runs in the mnemonic to single spaces (tabs and newlines included; leading and trailing whitespace is ignored), and runs `PBKDF2-HMAC-SHA512` with the salt `"mnemonic" + passphrase` at 2048 iterations, returning exactly 64 bytes — the seed BIP32 master keys are built from.
+
+It deliberately validates nothing: word count and checksum are not checked, and whatever string it is given is hashed as given. That is the documented contract, not an omission. Reach for it when your app needs the raw seed for custom derivation — SLIP-0010-style hierarchies, other coins' schemes — outside the SDK's built-in account flow. For the Mintlayer account key, prefer `makeDefaultAccountPrivkey`, which parses and validates the phrase. Both paths normalize the passphrase the same way, so the same user input derives identical material through either (a passphrase containing the U+FB01 ligature hashes identically to its decomposed form); `null`/`nil` is equivalent to an empty passphrase.
+
+:::warning[Wallet root material]
+
+The returned seed is wallet root material: never log it, never persist it unencrypted, and keep its lifetime short (see [Library boundaries](index.md#library-boundaries)).
+
+:::
+
+```kotlin
+import org.mintlayer.wallet.bindings.mnemonicToSeed
+
+val seed = mnemonicToSeed(
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    null,
+)
+// 64 bytes; hex:
+// 5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4
+```
+
+```swift
+import MintlayerWalletBindings
+
+let seed = mnemonicToSeed(
+    mnemonic: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    passphrase: nil)
+// 64 bytes; hex:
+// 5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4
+```
+
+The function is native-only: `@mintlayer/wasm-lib` exposes no raw seed hash (see [Migrating from WASM](wasm-migration.md#custom-derivation-is-native-only)). The output is pinned by the official BIP39 test vectors — including the `TREZOR`-passphrase rows — plus a differential test against the validated `bip39` crate, and a timing budget keeps the native path in single-digit milliseconds (a pure-JS reimplementation measured 5.2 s on a mid-range Android phone).
+
 ## Address formats
 
 `pubkeyToPubkeyhashAddress` produces a Bech32 address prefixed by network: `mtc1…` (mainnet), `tmt1…` (testnet). The checksum can locate up to two mistyped characters — see [address typo recovery](../../../wallet/addresses/address-format.md#address-typo-recovery) if your app accepts pasted addresses.

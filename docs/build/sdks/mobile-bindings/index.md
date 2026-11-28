@@ -34,7 +34,7 @@ The bindings are a pure cryptography and encoding library:
 
 - **No storage, no networking, no mnemonic generation.** Your app fetches UTXOs from an [API](../../../api/index.md) and broadcasts transactions itself.
 - **No panics across the FFI.** Every fallible function returns a typed error: `BindingsException` in Kotlin, `BindingsError` in Swift (see [Errors](reference.md#errors)).
-- **Secret blobs are plain buffers.** The BIP39 seed and passphrase are zeroized on drop, but key blobs returned over the FFI are copied into your runtime's memory and cannot be zeroized from the Rust side. Keep their lifetime short and never log them.
+- **Secret blobs are plain buffers.** The BIP39 seed and passphrase are zeroized on drop, but key blobs returned over the FFI are copied into your runtime's memory and cannot be zeroized from the Rust side. Keep their lifetime short and never log them. The seed returned by `mnemonicToSeed` is wallet root material: never log it and never persist it unencrypted, and prefer `makeDefaultAccountPrivkey` unless custom derivation is explicitly needed (see [Getting started](getting-started.md#the-raw-seed-mnemonictoseed)).
 
 ## Where to go next
 
