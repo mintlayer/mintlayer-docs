@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {useState} from 'react';
 import clsx from 'clsx';
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
@@ -10,6 +11,30 @@ import Heading from '@theme/Heading';
 import styles from './index.module.css';
 
 const MCP_ENDPOINT = 'https://docs.mintlayer.org/mcp';
+
+const ORG_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Mintlayer',
+  url: 'https://www.mintlayer.org',
+  logo: 'https://docs.mintlayer.org/img/logo.svg',
+  sameAs: [
+    'https://github.com/mintlayer',
+    'https://twitter.com/mintlayer',
+    'https://t.me/mintlayer',
+    'https://www.linkedin.com/company/53488934/',
+    'https://www.youtube.com/@mintlayer',
+  ],
+};
+
+const WEBSITE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Mintlayer Documentation',
+  url: 'https://docs.mintlayer.org/',
+  description:
+    'Documentation for the Mintlayer blockchain platform: run a node, operate a wallet, issue tokens, and build dApps.',
+};
 
 function McpBanner() {
   const [copied, setCopied] = useState(false);
@@ -51,7 +76,7 @@ function McpBanner() {
                       setTimeout(() => setCopied(false), 2000);
                     });
                   }}
-                  aria-label="Copy MCP client configuration">
+                  aria-label={copied ? 'Copied! MCP client configuration' : 'Copy config for MCP client'}>
                   {copied ? 'Copied!' : 'Copy config'}
                 </button>
               </div>
@@ -107,6 +132,10 @@ export default function Home(): ReactNode {
     <Layout
       title={`${siteConfig.title} Documentation`}
       description="Documentation for the Mintlayer blockchain platform: run a node, operate a wallet, issue tokens, and build dApps.">
+      <Head>
+        <script type="application/ld+json">{JSON.stringify(ORG_JSON_LD)}</script>
+        <script type="application/ld+json">{JSON.stringify(WEBSITE_JSON_LD)}</script>
+      </Head>
       <HomepageHeader />
       <main>
         <HomepageFeatures />

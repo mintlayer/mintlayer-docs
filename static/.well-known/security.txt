@@ -1,0 +1,5 @@
+Contact: mailto:security@mintlayer.org
+Policy: https://www.mintlayer.org/bug-bounty-program
+Canonical: https://docs.mintlayer.org/.well-known/security.txt
+Preferred-Languages: en, it
+Expires: 2027-12-01T00:00:00Z

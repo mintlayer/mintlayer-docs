@@ -96,20 +96,11 @@ const config: Config = {
           editUrl:
             'https://github.com/mintlayer/mintlayer-docs/tree/main/',
         },
-        blog: {
-          showReadingTime: true,
-          feedOptions: {
-            type: ['rss', 'atom'],
-            xslt: true,
-          },
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/mintlayer/mintlayer-docs/tree/main/',
-          // Useful options to enforce blogging best practices
-          onInlineTags: 'warn',
-          onInlineAuthors: 'warn',
-          onUntruncatedBlogPosts: 'warn',
+        blog: false,
+        sitemap: {
+          lastmod: 'date',
+          changefreq: 'weekly',
+          priority: 0.5,
         },
         theme: {
           customCss: './src/css/custom.css',
@@ -151,16 +142,6 @@ const config: Config = {
   themeConfig: {
     // Replace with your project's social card
     image: 'img/social-card.png',
-    headTags: [
-      {
-        tagName: 'link',
-        attributes: {
-          rel: 'apple-touch-icon',
-          href: '/img/apple-touch-icon.png',
-          sizes: '180x180',
-        },
-      },
-    ],
     navbar: {
       title: 'Mintlayer',
       logo: {
@@ -254,11 +235,15 @@ const config: Config = {
           items: [
             {
               label: 'Blog',
-              to: 'https://www.mintlayer.org/blog',
+              href: 'https://www.mintlayer.com/blog/',
             },
             {
               label: 'Sitemap',
-              href: 'https://docs.mintlayer.org/sitemap', // generated postbuild (scripts/build-sitemap-page.mjs)
+              href: 'https://docs.mintlayer.org/sitemap/', // generated postbuild (scripts/build-sitemap-page.mjs)
+            },
+            {
+              label: 'Privacy Policy',
+              href: 'https://www.mintlayer.org/tc/privacy',
             },
             {
               label: 'GitHub',
